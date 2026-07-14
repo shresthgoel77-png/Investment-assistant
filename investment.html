@@ -300,153 +300,63 @@
 </div>
 
 <script>
+
 'use strict';
 
 /* =========================================================
-   1. STOCK DATABASE — 120+ Indian stocks
+   1. DYNAMIC STOCK CACHE & BACKEND API ROUTERS
 ========================================================= */
-const STOCK_LIST = [
-  { symbol: 'HDFCBANK',    name: 'HDFC Bank',                      sector: 'Banking' },
-  { symbol: 'ICICIBANK',   name: 'ICICI Bank',                     sector: 'Banking' },
-  { symbol: 'SBIN',        name: 'State Bank of India',            sector: 'Banking' },
-  { symbol: 'KOTAKBANK',   name: 'Kotak Mahindra Bank',            sector: 'Banking' },
-  { symbol: 'AXISBANK',    name: 'Axis Bank',                      sector: 'Banking' },
-  { symbol: 'INDUSINDBK',  name: 'IndusInd Bank',                  sector: 'Banking' },
-  { symbol: 'BANDHANBNK',  name: 'Bandhan Bank',                   sector: 'Banking' },
-  { symbol: 'FEDERALBNK',  name: 'Federal Bank',                   sector: 'Banking' },
-  { symbol: 'IDFCFIRSTB',  name: 'IDFC First Bank',                sector: 'Banking' },
-  { symbol: 'PNB',         name: 'Punjab National Bank',           sector: 'Banking' },
-  { symbol: 'CANBK',       name: 'Canara Bank',                    sector: 'Banking' },
-  { symbol: 'BANKBARODA',  name: 'Bank of Baroda',                 sector: 'Banking' },
-  { symbol: 'RBLBANK',     name: 'RBL Bank',                       sector: 'Banking' },
-  { symbol: 'TCS',         name: 'Tata Consultancy Services',      sector: 'Technology' },
-  { symbol: 'INFY',        name: 'Infosys',                        sector: 'Technology' },
-  { symbol: 'WIPRO',       name: 'Wipro',                          sector: 'Technology' },
-  { symbol: 'HCLTECH',     name: 'HCL Technologies',               sector: 'Technology' },
-  { symbol: 'TECHM',       name: 'Tech Mahindra',                  sector: 'Technology' },
-  { symbol: 'LTIM',        name: 'LTIMindtree',                    sector: 'Technology' },
-  { symbol: 'MPHASIS',     name: 'Mphasis',                        sector: 'Technology' },
-  { symbol: 'PERSISTENT',  name: 'Persistent Systems',             sector: 'Technology' },
-  { symbol: 'COFORGE',     name: 'Coforge',                        sector: 'Technology' },
-  { symbol: 'LTTS',        name: 'L&T Technology Services',        sector: 'Technology' },
-  { symbol: 'KPITTECH',    name: 'KPIT Technologies',              sector: 'Technology' },
-  { symbol: 'RELIANCE',    name: 'Reliance Industries',            sector: 'Energy' },
-  { symbol: 'ONGC',        name: 'Oil and Natural Gas Corp',       sector: 'Energy' },
-  { symbol: 'BPCL',        name: 'Bharat Petroleum',               sector: 'Energy' },
-  { symbol: 'IOC',         name: 'Indian Oil Corporation',         sector: 'Energy' },
-  { symbol: 'HINDPETRO',   name: 'Hindustan Petroleum',            sector: 'Energy' },
-  { symbol: 'GAIL',        name: 'GAIL (India)',                   sector: 'Energy' },
-  { symbol: 'COALINDIA',   name: 'Coal India',                     sector: 'Energy' },
-  { symbol: 'POWERGRID',   name: 'Power Grid Corporation',         sector: 'Energy' },
-  { symbol: 'NTPC',        name: 'NTPC',                           sector: 'Energy' },
-  { symbol: 'ADANIGREEN',  name: 'Adani Green Energy',             sector: 'Energy' },
-  { symbol: 'TATAPOWER',   name: 'Tata Power',                     sector: 'Energy' },
-  { symbol: 'HINDUNILVR',  name: 'Hindustan Unilever',             sector: 'FMCG' },
-  { symbol: 'ITC',         name: 'ITC',                            sector: 'FMCG' },
-  { symbol: 'NESTLEIND',   name: 'Nestle India',                   sector: 'FMCG' },
-  { symbol: 'BRITANNIA',   name: 'Britannia Industries',           sector: 'FMCG' },
-  { symbol: 'DABUR',       name: 'Dabur India',                    sector: 'FMCG' },
-  { symbol: 'MARICO',      name: 'Marico',                         sector: 'FMCG' },
-  { symbol: 'COLPAL',      name: 'Colgate-Palmolive India',        sector: 'FMCG' },
-  { symbol: 'EMAMILTD',    name: 'Emami',                          sector: 'FMCG' },
-  { symbol: 'GODREJCP',    name: 'Godrej Consumer Products',       sector: 'FMCG' },
-  { symbol: 'TATACONSUM',  name: 'Tata Consumer Products',         sector: 'FMCG' },
-  { symbol: 'BAJFINANCE',  name: 'Bajaj Finance',                  sector: 'Finance' },
-  { symbol: 'BAJAJFINSV',  name: 'Bajaj Finserv',                  sector: 'Finance' },
-  { symbol: 'HDFCLIFE',    name: 'HDFC Life Insurance',            sector: 'Finance' },
-  { symbol: 'SBILIFE',     name: 'SBI Life Insurance',             sector: 'Finance' },
-  { symbol: 'ICICIGI',     name: 'ICICI Lombard General Insurance',sector: 'Finance' },
-  { symbol: 'MUTHOOTFIN',  name: 'Muthoot Finance',                sector: 'Finance' },
-  { symbol: 'CHOLAFIN',    name: 'Cholamandalam Investment',       sector: 'Finance' },
-  { symbol: 'M&MFIN',      name: 'Mahindra Finance',               sector: 'Finance' },
-  { symbol: 'LICIHSGFIN',  name: 'LIC Housing Finance',            sector: 'Finance' },
-  { symbol: 'PNBHOUSING',  name: 'PNB Housing Finance',            sector: 'Finance' },
-  { symbol: 'MARUTI',      name: 'Maruti Suzuki India',            sector: 'Automobiles' },
-  { symbol: 'TATAMOTORS',  name: 'Tata Motors',                    sector: 'Automobiles' },
-  { symbol: 'M&M',         name: 'Mahindra & Mahindra',            sector: 'Automobiles' },
-  { symbol: 'BAJAJ-AUTO',  name: 'Bajaj Auto',                     sector: 'Automobiles' },
-  { symbol: 'HEROMOTOCO',  name: 'Hero MotoCorp',                  sector: 'Automobiles' },
-  { symbol: 'EICHERMOT',   name: 'Eicher Motors',                  sector: 'Automobiles' },
-  { symbol: 'ASHOKLEY',    name: 'Ashok Leyland',                  sector: 'Automobiles' },
-  { symbol: 'TVSMOTOR',    name: 'TVS Motor Company',              sector: 'Automobiles' },
-  { symbol: 'BOSCHLTD',    name: 'Bosch',                          sector: 'Automobiles' },
-  { symbol: 'MOTHERSON',   name: 'Samvardhana Motherson',          sector: 'Automobiles' },
-  { symbol: 'SUNPHARMA',   name: 'Sun Pharmaceutical',             sector: 'Pharma' },
-  { symbol: 'DRREDDY',     name: "Dr. Reddy's Laboratories",       sector: 'Pharma' },
-  { symbol: 'CIPLA',       name: 'Cipla',                          sector: 'Pharma' },
-  { symbol: 'DIVISLAB',    name: "Divi's Laboratories",            sector: 'Pharma' },
-  { symbol: 'AUROPHARMA',  name: 'Aurobindo Pharma',               sector: 'Pharma' },
-  { symbol: 'LUPIN',       name: 'Lupin',                          sector: 'Pharma' },
-  { symbol: 'TORNTPHARM',  name: 'Torrent Pharmaceuticals',        sector: 'Pharma' },
-  { symbol: 'BIOCON',      name: 'Biocon',                         sector: 'Pharma' },
-  { symbol: 'ALKEM',       name: 'Alkem Laboratories',             sector: 'Pharma' },
-  { symbol: 'APOLLOHOSP',  name: 'Apollo Hospitals',               sector: 'Healthcare' },
-  { symbol: 'FORTIS',      name: 'Fortis Healthcare',              sector: 'Healthcare' },
-  { symbol: 'MAXHEALTH',   name: 'Max Healthcare Institute',       sector: 'Healthcare' },
-  { symbol: 'LT',          name: 'Larsen & Toubro',                sector: 'Infrastructure' },
-  { symbol: 'ADANIPORTS',  name: 'Adani Ports & SEZ',              sector: 'Infrastructure' },
-  { symbol: 'ADANIENT',    name: 'Adani Enterprises',              sector: 'Infrastructure' },
-  { symbol: 'DLF',         name: 'DLF',                            sector: 'Real Estate' },
-  { symbol: 'GODREJPROP',  name: 'Godrej Properties',              sector: 'Real Estate' },
-  { symbol: 'OBEROIRLTY',  name: 'Oberoi Realty',                  sector: 'Real Estate' },
-  { symbol: 'PRESTIGE',    name: 'Prestige Estates Projects',      sector: 'Real Estate' },
-  { symbol: 'SIEMENS',     name: 'Siemens India',                  sector: 'Industrials' },
-  { symbol: 'ABB',         name: 'ABB India',                      sector: 'Industrials' },
-  { symbol: 'HAVELLS',     name: 'Havells India',                  sector: 'Industrials' },
-  { symbol: 'BHEL',        name: 'Bharat Heavy Electricals',       sector: 'Industrials' },
-  { symbol: 'BEL',         name: 'Bharat Electronics',             sector: 'Industrials' },
-  { symbol: 'HAL',         name: 'Hindustan Aeronautics',          sector: 'Industrials' },
-  { symbol: 'BHARTIARTL',  name: 'Bharti Airtel',                  sector: 'Telecom' },
-  { symbol: 'IDEA',        name: 'Vodafone Idea',                  sector: 'Telecom' },
-  { symbol: 'TATACOMM',    name: 'Tata Communications',            sector: 'Telecom' },
-  { symbol: 'TATASTEEL',   name: 'Tata Steel',                     sector: 'Metals' },
-  { symbol: 'JSWSTEEL',    name: 'JSW Steel',                      sector: 'Metals' },
-  { symbol: 'HINDALCO',    name: 'Hindalco Industries',            sector: 'Metals' },
-  { symbol: 'VEDL',        name: 'Vedanta',                        sector: 'Metals' },
-  { symbol: 'SAIL',        name: 'Steel Authority of India',       sector: 'Metals' },
-  { symbol: 'NATIONALUM',  name: 'National Aluminium Company',     sector: 'Metals' },
-  { symbol: 'TITAN',       name: 'Titan Company',                  sector: 'Consumer' },
-  { symbol: 'TRENT',       name: 'Trent',                          sector: 'Consumer' },
-  { symbol: 'DMART',       name: 'Avenue Supermarts (DMart)',      sector: 'Consumer' },
-  { symbol: 'NYKAA',       name: 'FSN E-Commerce (Nykaa)',         sector: 'Consumer' },
-  { symbol: 'ZOMATO',      name: 'Zomato',                         sector: 'Consumer' },
-  { symbol: 'PAYTM',       name: 'One 97 Communications (Paytm)',  sector: 'Fintech' },
-  { symbol: 'POLICYBZR',   name: 'PB Fintech (PolicyBazaar)',      sector: 'Fintech' },
-  { symbol: 'INDIGO',      name: 'InterGlobe Aviation (IndiGo)',   sector: 'Aviation' },
-  { symbol: 'IRCTC',       name: 'IRCTC',                          sector: 'Travel' },
-  { symbol: 'JUBLFOOD',    name: "Jubilant FoodWorks (Domino's)",  sector: 'Consumer' },
-  { symbol: 'DEVYANI',     name: 'Devyani International (KFC/PH)', sector: 'Consumer' },
-  { symbol: 'PIDILITIND',  name: 'Pidilite Industries',            sector: 'Chemicals' },
-  { symbol: 'SRF',         name: 'SRF',                            sector: 'Chemicals' },
-  { symbol: 'DEEPAKNTR',   name: 'Deepak Nitrite',                 sector: 'Chemicals' },
-  { symbol: 'AARTIIND',    name: 'Aarti Industries',               sector: 'Chemicals' },
-  { symbol: 'NAVINFLUOR',  name: 'Navin Fluorine International',   sector: 'Chemicals' },
-  { symbol: 'ULTRACEMCO',  name: 'UltraTech Cement',               sector: 'Cement' },
-  { symbol: 'AMBUJACEM',   name: 'Ambuja Cements',                 sector: 'Cement' },
-  { symbol: 'ACC',         name: 'ACC',                            sector: 'Cement' },
-  { symbol: 'SHREECEM',    name: 'Shree Cement',                   sector: 'Cement' },
-  { symbol: 'JKCEMENT',    name: 'JK Cement',                      sector: 'Cement' },
-];
+// We no longer hardcode 120+ stocks here. The database lives on the server!
+const STOCK_META = {}; // Will be populated dynamically as users search or load stocks
 
-/* =========================================================
-   2. SECTOR → FALLBACK PRICE MAP
-========================================================= */
-const SECTOR_BASE_PRICES = {
-  Banking: 600, Technology: 3000, Energy: 800, FMCG: 1200,
-  Finance: 1800, Automobiles: 2000, Pharma: 900, Healthcare: 700,
-  Infrastructure: 1200, 'Real Estate': 400, Industrials: 3000,
-  Telecom: 700, Metals: 500, Consumer: 1500, Fintech: 800,
-  Aviation: 3000, Travel: 600, Chemicals: 1200, Cement: 3000,
-};
+// Fetch full details & live price for a specific stock ticker
+async function fetchMarketData(symbol) {
+  const cached = cacheGet(symbol);
+  if (cached !== null) {
+    // If cache hits, ensure STOCK_META knows about it
+    if (!STOCK_META[symbol]) {
+      STOCK_META[symbol] = { name: cached.name, sector: cached.sector, beta: cached.beta || 1.0 };
+    }
+    return cached;
+  }
 
-const STOCK_META = {};
-STOCK_LIST.forEach(s => {
-  STOCK_META[s.symbol] = {
-    name: s.name,
-    sector: s.sector,
-    beta: parseFloat((0.7 + Math.random() * 0.7).toFixed(2)), 
-  };
-});
+  try {
+    console.log(`[API] Fetching live data for ${symbol} from backend...`);
+    const res = await fetch(`http://localhost:5000/api/market/quote/${symbol}`);
+    if (!res.ok) throw new Error("Symbol not found on market exchanges");
+    
+    const data = await res.json(); // Expected: { symbol, name, sector, price, beta }
+    
+    // Dynamically seed metadata so rendering engines work seamlessly
+    STOCK_META[symbol] = {
+      name: data.name,
+      sector: data.sector,
+      beta: parseFloat(data.beta || 1.0)
+    };
+    
+    // Store package into local cache
+    cacheSet(symbol, data.price, true);
+    return { price: data.price, isLive: true };
+  } catch (err) {
+    console.error(`[ERROR] Backend failed for ${symbol}:`, err);
+    // Graceful fallback to structural generation if backend drops offline
+    const mockPrice = getMockPrice(symbol);
+    return { price: mockPrice, isLive: false };
+  }
+}
+
+// Query the backend database for live autocomplete suggestions
+async function searchMarketAPI(query) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/market/search?q=${encodeURIComponent(query)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.results || []; // Array of { symbol, name, sector }
+  } catch (err) {
+    console.error("[ERROR] Search API failed:", err);
+    return [];
+  }
+}
 
 /* =========================================================
    3. CACHE — localStorage
@@ -495,30 +405,12 @@ function clearRecentStocks() {
 /* =========================================================
    4. YAHOO FINANCE API
 ========================================================= */
+/* =========================================================
+   4. MARKET DATA BRIDGE
+========================================================= */
+// Point the old function name to our new consolidated API fetcher
 async function fetchYahooPrice(symbol) {
-  const cached = cacheGet(symbol);
-  if (cached !== null) {
-    console.log(`[Cache HIT] ${symbol} = ₹${cached.price}`);
-    return cached;
-  }
-
-  try {
-    console.log(`[API] Fetching ${symbol} from backend...`);
-    const res = await fetch(`http://localhost:5000/price/${symbol}`);
-    const data = await res.json();
-
-    if (data.price && !isNaN(data.price)) {
-      console.log(`[Success] ${symbol} = ₹${data.price}`);
-      cacheSet(symbol, data.price, true);
-      return { price: data.price, isLive: true };
-    }
-    throw new Error("Invalid API response");
-  } catch (err) {
-    console.error(`[ERROR] Backend failed for ${symbol}:`, err);
-    const mockPrice = getMockPrice(symbol);
-    cacheSet(symbol, mockPrice, false);
-    return { price: mockPrice, isLive: false };
-  }
+  return await fetchMarketData(symbol);
 }
 
 function getMockPrice(symbol) {
@@ -591,19 +483,6 @@ function getAvatarColor(symbol) {
   let hash = 0;
   for (let c of symbol) hash = (hash * 31 + c.charCodeAt(0)) & 0xff;
   return colors[hash % colors.length];
-}
-
-function filterStocks(query) {
-  if (!query || query.length < 1) return [];
-  const q = query.toLowerCase().trim();
-  const results = [];
-  for (const stock of STOCK_LIST) {
-    if ( stock.symbol.toLowerCase().includes(q) || stock.name.toLowerCase().includes(q) || stock.sector.toLowerCase().includes(q) ) {
-      results.push(stock);
-      if (results.length === 8) break; 
-    }
-  }
-  return results;
 }
 
 function renderSuggestions(results, query) {
