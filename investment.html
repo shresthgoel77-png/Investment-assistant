@@ -503,6 +503,7 @@ function renderSuggestions(results, query) {
   suggestionsPanel.appendChild(header);
 
   results.forEach((stock, i) => {
+    STOCK_META[stock.symbol] = { name: stock.name, sector: stock.sector, beta: stock.beta || 1.0 };
     const isInPortfolio = portfolio.some(p => p.key === stock.symbol);
     const item = document.createElement('div');
     item.className = 'suggestion-item';
@@ -586,11 +587,18 @@ function clearSelectedStock() {
   searchInput.focus();
 }
 
-const debouncedSearch = debounce((query) => {
-  if (!query || query.trim().length === 0) { renderRecentSearches(); return; }
-  const results = filterStocks(query);
+const debouncedSearch = debounce(async (query) => {
+  if (!query || query.trim().length === 0) { 
+    renderRecentSearches(); 
+    return; 
+  }
+  
+  showSearchSpinner(true); 
+  const results = await searchMarketAPI(query); // Hit the network node
+  showSearchSpinner(false);
+  
   renderSuggestions(results, query);
-}, 280);
+}, 300);
 
 function handleKeyNav(e) {
   const items = suggestionsPanel.querySelectorAll('.suggestion-item');
